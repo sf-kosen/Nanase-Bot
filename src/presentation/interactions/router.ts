@@ -40,7 +40,7 @@ export default function createInteractionRouter(commands: Record<string, Command
         const command: Command | undefined = commands[interaction.commandName];
         if (!command) {
           log(LoggerType.ERROR, `Command ${interaction.commandName} not found`);
-          await interaction.followUp("This command does not exist!");
+          await interaction.reply({ content: "This command does not exist!", ephemeral: true });
           return;
         }
 
@@ -62,7 +62,7 @@ export default function createInteractionRouter(commands: Record<string, Command
         const action: Action<ButtonInteraction> | undefined = actions.button[command.action];
         if (!action) {
           log(LoggerType.ERROR, `Action ${command.action} not found`);
-          await interaction.followUp("This action does not exist!");
+          await interaction.reply({ content: "This action does not exist!", ephemeral: true });
           return;
         }
 
@@ -84,7 +84,7 @@ export default function createInteractionRouter(commands: Record<string, Command
         const action: Action<ModalSubmitInteraction> | undefined = actions.modal[command.action];
         if (!action) {
           log(LoggerType.ERROR, `Action ${command.action} not found`);
-          await interaction.followUp("This action does not exist!");
+          await interaction.reply({ content: "This action does not exist!", ephemeral: true });
           return;
         }
 
