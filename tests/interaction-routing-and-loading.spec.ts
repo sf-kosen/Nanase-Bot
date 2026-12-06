@@ -29,6 +29,19 @@ describe("コマンドとアクションの読み込み", () => {
     const permissions = new PermissionsBitField(commands.ticket.data.defaultMemberPermissions ?? []);
     assert.equal(permissions.bitfield, PermissionFlagsBits.ManageChannels);
   });
+
+  test("コマンドのフォルダがなければエラーになる", () => {
+    const missingDir = path.join(__dirname, "missing-commands-dir");
+
+    assert.throws(() => loadCommands(missingDir, ".ts"), /Command directory not found/);
+  });
+
+  test("modalのフォルダがなくてもアクションを読み込める", () => {
+    const interactions = path.resolve(__dirname, "../src/presentation/interactions");
+    const actions = loadActions(interactions, ".ts");
+
+    assert.deepEqual(actions.modal, {});
+  });
 });
 
 function interaction(commandType: ApplicationCommandType): Extract<Interaction, CommandInteraction> {
