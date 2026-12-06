@@ -4,6 +4,6 @@ export default async function runSafely(label: string, task: () => Promise<void>
   try {
     await task();
   } catch (error) {
-    log(LoggerType.ERROR, `[ERROR] ${label}:`, error);
+    log(LoggerType.ERROR, `${label}:`, error);
   }
 }
