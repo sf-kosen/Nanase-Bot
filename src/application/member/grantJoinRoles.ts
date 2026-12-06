@@ -15,7 +15,9 @@ export default async function grantJoinRoles(member: GuildMember): Promise<void>
   // botの場合は学生ロールは付与しない
   if (member.user.bot) {
     await addRoleSafely(member, botConfig.role.botId, "bot");
+    return;
   }
 
+  // 年に応じたロールを付与(第3期生)
   await addRoleSafely(member, botConfig.role.yearId, "2026 student");
 }
