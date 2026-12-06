@@ -9,7 +9,7 @@ export function loadCommands(commandsDir: string, fileType: string): Record<stri
   log(LoggerType.INFO, "Fetching command...", commandsDir);
 
   const commands: Record<string, Command> = {};
-  if (!fs.existsSync(commandsDir)) return commands;
+  if (!fs.existsSync(commandsDir)) throw new Error("Command directory not found.");
 
   const commandFiles = fs.readdirSync(commandsDir).filter((file) => file.endsWith(fileType));
 

@@ -15,6 +15,13 @@ export default async function handleReady(client: Client, commands: Record<strin
       log(LoggerType.WARN, `  Registering command: ${command.data.name}`);
       return command.data;
     });
+
+    // コマンドが0件の場合は登録せずスキップする
+    if (data.length === 0) {
+      log(LoggerType.ERROR, "Registration skipped because there are no commands.");
+      return;
+    }
+
     await client.application?.commands.set(data);
     log(LoggerType.INFO, "Commands registered successfully!");
   });
