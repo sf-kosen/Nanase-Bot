@@ -1,0 +1,6 @@
+[tagpr]
+    releaseBranch = main
+    versionFile = package.json
+    vPrefix = true
+    changelog = true
+    release = draft

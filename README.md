@@ -57,4 +57,11 @@ pnpm build
 
 上記は CI で実行される pnpm コマンドです。テストは Discord にログインせずに実行できます。ビルド後はリポジトリのルートで `pnpm start` を実行すると、`build/index.js` が起動します。
 
-Docker Compose を使う場合は、開発用に `docker compose up --build`、本番用に `docker compose -f docker-compose.prod.yml up -d --build` を実行します。どちらも事前に `.env` を設定してください。
+
+## リリース
+
+`main` に変更が入ると、GitHub Actions の **Release PR** が `package.json` のバージョンと `CHANGELOG.md` を更新するリリース PR を作成または更新します。初回はリポジトリの **Settings → Actions → General → Workflow permissions** で **Allow GitHub Actions to create and approve pull requests** を有効にしてください。
+
+通常はパッチバージョンが上がります。マイナーまたはメジャーバージョンを上げる場合は、リリース PR にそれぞれ `tagpr:minor` または `tagpr:major` ラベルを付けます。既存のバージョンタグがない場合、初回のリリース PR には最初のコミットからの変更が含まれるため、マージ前に提案されたバージョンと変更履歴を確認してください。GitHub Actions がリリース PR の CI を承認待ちにした場合は、書き込み権限を持つメンバーが実行を承認します。
+
+リリース PR をマージすると、タグと下書きの GitHub Release が作成されます。GitHub Releases から下書きを公開すると、既存のデプロイワークフローが実行されます。
