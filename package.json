@@ -12,7 +12,7 @@
     "start": "node -r tsconfig-paths/register ./build/index.js",
     "// linters //": "",
     "typecheck": "tsc -p tsconfig.typecheck.json",
-    "test": "node -r ts-node/register --test \"tests/*.spec.ts\"",
+    "test": "APP_ENV=development node -r ts-node/register --test \"tests/*.spec.ts\"",
     "lint": "biome lint .",
     "format": "biome format . --write",
     "format:check": "biome format .",
@@ -28,7 +28,8 @@
   },
   "dependencies": {
     "discord.js": "^14.27.0",
-    "dotenv": "^17.4.2"
+    "dotenv": "^17.4.2",
+    "zod": "^4.6.7"
   },
   "overrides": {
     "axios": "1.16.0"

@@ -13,6 +13,7 @@ cp -n .env.example .env
 
 | 環境変数 | 用途 |
 | --- | --- |
+| `APP_ENV` | `production`か`development`のいずれを使用することで使用するBOTコンフィグを変更できます。 |
 | `DISCORD_TOKEN` | Discord Bot のログインに必要なトークン |
 | `WEBHOOK_URL` | ボイスチャンネル退出処理で使う任意の通知先。使わない場合は空欄にします |
 

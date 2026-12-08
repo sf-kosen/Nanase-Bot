@@ -1,35 +1,58 @@
-export const botConfig = {
-  guild: {
-    id: "1452263053180534806",
-  },
+import fs from "node:fs";
+import path from "node:path";
+import { z } from "zod";
 
-  role: {
-    adminId: "1452301084948299829", // 管理者ロールID
-    botId: "1454099602641780737", // BOT/学生ロールID
-    developerId: "1453967404307845232", // 開発者のユーザーID
-    memberId: "1454446371221536788", // メンバー(学生)ロールID
-    moderatorId: "1452302677231927387", // モデレーターロールID
-    notifierId: "1454804529601314889", // 通知勢のロールID
-    vcJoinId: "1454804578888323294", // VC募集のロールID
-    yearId: "1504117815333093426", // 期生ロールID(第3期生)
-  },
+const id = z.string().min(1);
 
-  channel: {
-    memberCountId: "1454473598973509697", // 学生数表示チャンネルID
-    reactionRoleId: "1454803133057466459", // リアクションロールのチャンネルID
-    recruitNoticeId: "1461005041409327463", // 新歓通知チャンネルID
-    recruitForumParentId: "1454093291325886658", // 募集フォーラムの親ID
-  },
+const botConfigSchema = z.object({
+  guild: z.object({
+    id,
+  }),
+  role: z.object({
+    adminId: id.describe("管理者ロールID"),
+    botId: id.describe("BOT/学生ロールID"),
+    developerId: id.describe("開発者のユーザーID"),
+    memberId: id.describe("メンバー(学生)ロールID"),
+    moderatorId: id.describe("モデレーターロールID"),
+    notifierId: id.describe("通知勢のロールID"),
+    vcJoinId: id.describe("VC募集のロールID"),
+    yearId: id.describe("期生ロールID(第3期生)"),
+  }),
+  channel: z.object({
+    memberCountId: id.describe("学生数表示チャンネルID"),
+    reactionRoleId: id.describe("リアクションロールのチャンネルID"),
+    recruitNoticeId: id.describe("新歓通知チャンネルID"),
+    recruitForumParentId: id.describe("募集フォーラムの親ID"),
+  }),
+  voice: z.object({
+    customChannelId: id.describe("カスタムボイスチャンネルID"),
+    customCategoryId: id.describe("カスタムボイスチャンネルのカテゴリーID"),
+    protectChannelIds: z.array(id).describe("保護対象のチャンネルID"),
+  }),
+});
 
-  voice: {
-    customChannelId: "1454798556027420714", // カスタムボイスチャンネルID 本番環境では変更すること
-    customCategoryId: "1454254714429505606", // カスタムボイスチャンネルのカテゴリーID 本番環境では変更すること
-    protectChannelIds: [
-      // 保護対象のチャンネルID
-      "1455527471125627001",
-      "1455527856129179678",
-      "1455527962542608548",
-      "1455528774614647000",
-    ],
-  },
-};
+export type BotConfig = z.infer<typeof botConfigSchema>;
+
+const appEnvSchema = z.enum(["production", "development"]);
+
+function loadBotConfig(): BotConfig {
+  const appEnv = appEnvSchema.safeParse(process.env.APP_ENV);
+  if (!appEnv.success) {
+    throw new Error(
+      `APP_ENV は ${appEnvSchema.options.join(" / ")} のいずれかを指定してください (現在: ${process.env.APP_ENV ?? "未設定"})`,
+    );
+  }
+
+  // ts-node(src/) と本番(build/) で __dirname が変わるため、作業ディレクトリ基準で解決する
+  const filePath = path.resolve(process.cwd(), "config", `${appEnv.data}.json`);
+  const raw: unknown = JSON.parse(fs.readFileSync(filePath, "utf-8"));
+
+  const result = botConfigSchema.safeParse(raw);
+  if (!result.success) {
+    throw new Error(`${filePath} の設定が不正です:\n${z.prettifyError(result.error)}`);
+  }
+
+  return result.data;
+}
+
+export const botConfig: BotConfig = loadBotConfig();
