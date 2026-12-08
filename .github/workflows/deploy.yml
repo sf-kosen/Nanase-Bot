@@ -4,17 +4,53 @@ on:
   release:
     types: [published]
 
+permissions:
+  id-token: write
+  contents: read
+
 jobs:
-  deploy:
-    runs-on: self-hosted
+  deploy-staging:
+    runs-on: ubuntu-latest
+    environment: staging
+    concurrency:
+      group: deploy-staging
+      cancel-in-progress: false
     steps:
+      - name: Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          audience: ${{ secrets.TS_AUDIENCE }}
+          tags: tag:ci
+
       - name: Deploy
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_SCRIPT: ${{ vars.DEPLOY_SCRIPT }}
         run: |
-          set -e
-          echo "Release ${RELEASE_TAG} detected"
-          cd /home/sora81dev/discord-bot/nanase-bot
-          git fetch --all --tags
-          git checkout --detach "refs/tags/${RELEASE_TAG}"
-          docker compose -f docker-compose.prod.yml up -d --build --remove-orphans
+          ssh -o StrictHostKeyChecking=accept-new "deploy@${DEPLOY_HOST}" "$DEPLOY_SCRIPT" "$RELEASE_TAG"
+
+  deploy-production:
+    if: ${{ !contains(github.event.release.tag_name, '-rc') }}
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - name: Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          audience: ${{ secrets.TS_AUDIENCE }}
+          tags: tag:ci
+
+      - name: Deploy
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_SCRIPT: ${{ vars.DEPLOY_SCRIPT }}
+        run: |
+          ssh -o StrictHostKeyChecking=accept-new "deploy@${DEPLOY_HOST}" "$DEPLOY_SCRIPT" "$RELEASE_TAG"
