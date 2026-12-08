@@ -6,15 +6,26 @@ on:
 
 jobs:
   deploy:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      id-token: write
+      contents: read
+
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+
     steps:
+      - name: Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          audience: ${{ secrets.TS_AUDIENCE }}
+          tags: tag:ci
+
       - name: Deploy
         env:
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
-          set -e
-          echo "Release ${RELEASE_TAG} detected"
-          cd /home/sora81dev/discord-bot/nanase-bot
-          git fetch --all --tags
-          git checkout --detach "refs/tags/${RELEASE_TAG}"
-          docker compose -f docker-compose.prod.yml up -d --build --remove-orphans
+          ssh -o StrictHostKeyChecking=accept-new deploy@nanase-bot.taila5279e.ts.net /home/deploy/scripts/nanase-bot_deploy_prod.bash "$RELEASE_TAG"
