@@ -1,0 +1,12 @@
+name: nanase-bot-dev
+
+services:
+  nanase-bot:
+    container_name: nanase-bot-dev
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      target: production
+    env_file:
+      - .env
+    restart: unless-stopped
