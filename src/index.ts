@@ -90,8 +90,8 @@ client.once("clientReady", async () => {
   console.log("Bot is ready!");
   console.log("");
 
-  await runSafely("Initial member fetch", () => firstJob(client));
   await runSafely("Initial member count update", () => updateMemberCount(client));
+  await runSafely("Client member cache create", () => firstJob(client));
 
   await runSafely("Reaction role message check", async () => {
     const result = await checkReactionRoleMessage(client);
@@ -102,8 +102,9 @@ client.once("clientReady", async () => {
     reactionRoleMessage = result;
   });
 
+  // ステータスメッセージを設定
   await runSafely("Setting bot activity", async () => {
-    client.user?.setActivity("with Discord.js", { type: 0 });
+    client.user?.setActivity("青春真っ只中！", { type: 0 });
   });
 });
 
@@ -220,19 +221,13 @@ client.on("voiceStateUpdate", handleVcJoin);
 client.on("voiceStateUpdate", handleVcLeave);
 
 client.on("guildMemberAdd", async (member) => {
-  const time = Date.now();
-  const date = new Date(time);
-
   if (member.user.bot) {
     // BOTロールを付与
     await addRoleSafely(member, "1454099602641780737", "bot");
-
-    // 学生ロールを付与
-    await addRoleSafely(member, "1454099602641780737", "student");
+  } else {
+    // 年に応じたロールを付与(第3期生)
+    await addRoleSafely(member, "1504117815333093426", "2026 student");
   }
-
-  // 年に応じたロールを付与(第3期生)
-  await addRoleSafely(member, "1504117815333093426", "2026 student");
 });
 
 // メンバー数更新
