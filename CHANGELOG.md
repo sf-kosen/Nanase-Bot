@@ -2,6 +2,8 @@
 
 ## [v1.0.0](https://github.com/sf-kosen/Nanase-Bot/compare/v3.0.0...v1.0.0) - 2026-12-08
 
+## [v1.0.0](https://github.com/sf-kosen/Nanase-Bot/compare/v3.0.0...v1.0.0) - 2026-12-08
+
 ## [v3.0.0](https://github.com/sf-kosen/Nanase-Bot/compare/v2.1.0...v3.0.0) - 2026-12-08
 
 - feat(join-role): BOTにn期生ロールを付与しないようにする by @sora81dev in https://github.com/sf-kosen/Nanase-Bot/pull/101
