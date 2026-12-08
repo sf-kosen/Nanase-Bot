@@ -1,5 +1,4 @@
 import type { Client, MessageReaction, PartialMessageReaction, PartialUser, User } from "discord.js";
-import grantJoinRoles from "../../application/member/grantJoinRoles";
 import updateMemberCount from "../../application/member/updateMemberCount";
 import { reactionRoleMessageStore } from "../../application/reactionRole/reactionRoleMessageStore";
 import syncReactionRole from "../../application/reactionRole/syncReactionRole";
@@ -47,8 +46,6 @@ export default function registerEvents(client: Client, deps: RegisterDeps): void
   client.on("voiceStateUpdate", logVoiceStateChange);
   client.on("voiceStateUpdate", createCustomVoiceChannel);
   client.on("voiceStateUpdate", cleanupVoiceChannel);
-
-  client.on("guildMemberAdd", (member) => grantJoinRoles(member));
 
   client.on("guildMemberRemove", () => updateMemberCount(client));
 
