@@ -1,132 +1,67 @@
-# Nanase-Bot ドキュメント
+# Nanase-Bot
 
-## 注意
-書くのがめんどくさかったのでAIに任せました。<br />
-一応内容はほとんどあってますが自由に開発してください。<br />
-後たぶんこの方法じゃ非効率なんでファイル構成とか変えてくれる人募集中です。
+Nanase-Bot は、Discord サーバーの運営を支援する TypeScript 製の Bot です。スラッシュコマンド、チケット、リアクションロール、ボイスチャンネル管理、メンバー数の更新、募集通知を扱います。
 
-## 概要 ✅
-このリポジトリでは、`src/commands` と `src/handlers` にそれぞれ「スラッシュコマンド」と「ユーザー操作（ボタン / モーダル）」の処理を配置し、`src/index.ts` が実行時にこれらを自動で読み込みます。
+## 開発環境
 
----
+Node.js 24 と pnpm 11.9.0 を使用します。Corepack が利用できる環境では、`corepack enable` で `package.json` 指定の pnpm を使えます。
 
-## 読み込みルール（`src/index.ts` の挙動） 🔧
-- 実行ファイルの拡張子から `FILE_TYPE` を判定し、`.ts`（開発）/`.js`（本番）に合わせて読み込むファイル拡張子を決定します。
-  - 開発: `src/index.ts` → `FILE_TYPE = ".ts"` → `BASE_DIR = "src"`
-  - 本番: `build/src/index.js` → `FILE_TYPE = ".js"` → `BASE_DIR = "build/src"`
-- コマンド読込:
-  - `${BASE_DIR}/commands` 以下の `FILE_TYPE` 拡張子で終わるファイルを全て `require()` して読み込みます。
-  - 読み込んだモジュールは `commands[command.data.name] = command` として登録されます。
-- ハンドラ読込:
-  - `${BASE_DIR}/handlers` のサブフォルダ（例: `button`, `modal`）を列挙し、各フォルダ内の `FILE_TYPE` で終わるファイルを読み込みます。
-  - 各サブフォルダ名が `actions` オブジェクトのキーとなり、`actions[folder][action.data.actionName] = action` と登録されます。
-
----
-
-## 期待されるファイル構造（例） 📁
-```
-src/
-  commands/
-    ping.ts
-  handlers/
-    button/
-      confirm.ts
-    modal/
-      sampleModal.ts
-  types/
-    command.ts
-    action.ts
-dist/  # ビルド後（.js がここに出力される想定）
+```sh
+pnpm install --frozen-lockfile
+cp -n .env.example .env
 ```
 
----
+| 環境変数 | 用途 |
+| --- | --- |
+| `APP_ENV` | `production`か`development`のいずれを使用することで使用するBOTコンフィグを変更できます。 |
+| `DISCORD_TOKEN` | Discord Bot のログインに必要なトークン |
+| `WEBHOOK_URL` | ボイスチャンネル退出処理で使う任意の通知先。使わない場合は空欄にします |
 
-## `types`（型）について ✳️
-プロジェクト内で使われている主要な型定義は `src/types/command.ts` と `src/types/action.ts` です。主な要点:
+Discord Developer Portal で開発用 Bot の **Server Members Intent** を有効にし、検証用サーバーへ招待してください。機能が参照するサーバー、ロール、チャンネルの ID は [`src/config/botConfig.ts`](src/config/botConfig.ts) にあります。対象サーバーに合わせて ID と Bot の権限を設定してください。トークンや Webhook URL を含む `.env` は Git に追加しないでください。
 
-- Command:
-  - `data.name`, `data.description`, `flags`, `defer`, `options?` を持つ
-  - `execute(interaction: CommandInteraction): Promise<void>` を実装
-- Action:
-  - `data.actionName` を持つ（`button` / `modal` 用に別々の型が定義されています）
-  - `execute(interaction): Promise<void>` を実装
-
-型の詳細については `src/types/*.ts` を参照してください。
-
----
-
-## コード例（テンプレート） ✨
-- スラッシュコマンド（`src/commands/ping.ts`）の最小例（互換性のために CommonJS スタイルでエクスポートすることを推奨します）:
-
-```typescript
-// src/commands/ping.ts
-const data = {
-  name: "ping",
-  description: "Replies with pong",
-  flags: 0,
-  defer: false,
-};
-
-async function execute(interaction) {
-  await interaction.reply("Pong!");
-}
-
-module.exports = { data, execute };
+```sh
+pnpm dev
 ```
 
-- ボタンハンドラ（`src/handlers/button/confirm.ts`）の例:
+ログで `Logged in as ...` と `Commands registered successfully!` を確認し、Discord で `/ping` を実行すると応答を確認できます。
 
-```typescript
-// src/handlers/button/confirm.ts
-const data = {
-  actionName: "confirm",
-  defer: false,
-};
+## ディレクトリ構成
 
-async function execute(interaction) {
-  // ボタン処理
-  await interaction.reply({ content: "Confirmed!", ephemeral: true });
-}
+| ディレクトリ | 役割 |
+| --- | --- |
+| `src/presentation/` | Discord イベントの登録、スラッシュコマンド、ボタン・モーダル操作の振り分け |
+| `src/application/` | メンバー、リアクションロール、ボイスチャンネル、募集に関する処理 |
+| `src/domain/` | 各機能の判定条件やルール |
+| `src/infrastructure/` | Discord クライアントの生成、モジュールの読み込み、ログ出力 |
+| `src/config/` | 環境変数とサーバー固有の設定 |
+| `src/types/`、`src/shared/` | コマンド・操作の型定義と共通ユーティリティ |
+| `tests/` | モジュール読み込みとインタラクション処理のテスト、型の検証 |
 
-module.exports = { data, execute };
+`src/index.ts` はコマンドと操作ハンドラを読み込み、Discord クライアントを初期化してイベントを登録します。
+
+## コマンドと操作ハンドラの追加
+
+- スラッシュコマンドは `src/presentation/commands/` に配置します。[`Command`](src/types/command.ts) に従うオブジェクトを `export default` し、`data.name` で登録します。既存例は [`ping.ts`](src/presentation/commands/ping.ts) です。
+- ボタンとモーダルのハンドラは、それぞれ `src/presentation/interactions/button/` と `src/presentation/interactions/modal/` に配置します。[`Action`](src/types/action.ts) に従うオブジェクトを `export default` し、`data.action` を操作の `customId` に含まれる JSON の `action` と一致させます。既存例は [チケットのボタンハンドラ](src/presentation/interactions/button/ticket.ts) です。
+
+ローダーは実行中のエントリーポイントに合わせて、開発時は `.ts`、ビルド後は `.js` を読み込みます。
+
+## 検証とビルド
+
+```sh
+pnpm typecheck
+pnpm test
+pnpm format:check
+pnpm build
 ```
 
-- モーダルハンドラ（`src/handlers/modal/sampleModal.ts`）の例:
+上記は CI で実行される pnpm コマンドです。テストは Discord にログインせずに実行できます。ビルド後はリポジトリのルートで `pnpm start` を実行すると、`build/index.js` が起動します。
 
-```typescript
-// src/handlers/modal/sampleModal.ts
-const data = {
-  actionName: "sample_modal",
-  defer: true,
-};
 
-async function execute(interaction) {
-  const value = interaction.fields.getTextInputValue("input-id");
-  // モーダル処理
-  await interaction.reply({ content: `You entered: ${value}`, ephemeral: true });
-}
+## リリース
 
-module.exports = { data, execute };
-```
+`main` に変更が入ると、GitHub Actions の **Release PR** が `package.json` のバージョンと `CHANGELOG.md` を更新するリリース PR を作成または更新します。初回はリポジトリの **Settings → Actions → General → Workflow permissions** で **Allow GitHub Actions to create and approve pull requests** を有効にしてください。
 
-> 重要: `src/index.ts` は `require()` で読み込んだモジュールのトップレベルに `data` と `execute` があることを期待しています。TypeScript の `export default` を使う場合、コンパイル後に `require()` すると `module.default` に入るケースがあるため、互換性の観点から `module.exports = { ... }`（CommonJS スタイル）を推奨します。
+通常はパッチバージョンが上がります。マイナーまたはメジャーバージョンを上げる場合は、リリース PR にそれぞれ `tagpr:minor` または `tagpr:major` ラベルを付けます。既存のバージョンタグがない場合、初回のリリース PR には最初のコミットからの変更が含まれるため、マージ前に提案されたバージョンと変更履歴を確認してください。GitHub Actions がリリース PR の CI を承認待ちにした場合は、書き込み権限を持つメンバーが実行を承認します。
 
----
-
-## 実行時の注意 📝
-- 開発時は `pnpm dev` で `src/index.ts` を実行します。
-- 本番では `pnpm build` で `build` を生成し、`node build/src/index.js` を実行します。
-- Docker Compose による開発環境は起動時に `pnpm install --frozen-lockfile` を実行するため、ロックファイル変更後も名前付き `node_modules` ボリュームの依存関係が同期されます。
-
----
-
-## トラブルシューティング 💡
-- コマンドが読み込まれない:
-  - `commands` フォルダ内のファイルが `FILE_TYPE` と一致しているか確認（`.ts` / `.js`）
-  - モジュールのエクスポート方式が `module.exports` になっているか確認
-- ハンドラが登録されない:
-  - `handlers` のサブフォルダ名（例: `button`）が `actions` のキーとして使われるため、正しいディレクトリ構成か確認
-
----
-
-必要であれば、既存の `src/commands` や `src/handlers` の中身をもとに、より具体的なテンプレートや lint ルールの提案を書きます。変更してほしい点があれば教えてください。
+リリース PR をマージすると、タグと下書きの GitHub Release が作成されます。GitHub Releases から下書きを公開すると、既存のデプロイワークフローが実行されます。
