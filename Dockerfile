@@ -27,6 +27,7 @@ RUN pnpm install --frozen-lockfile --prod
 
 # NOTE: 書き込みが発生するなら変更する必要がある
 COPY --from=builder /app/build ./build
+COPY config ./config
 
 USER node
 
