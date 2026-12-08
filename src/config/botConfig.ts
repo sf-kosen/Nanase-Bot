@@ -10,13 +10,11 @@ const botConfigSchema = z.object({
   }),
   role: z.object({
     adminId: id.describe("管理者ロールID"),
-    botId: id.describe("BOT/学生ロールID"),
     developerId: id.describe("開発者のユーザーID"),
     memberId: id.describe("メンバー(学生)ロールID"),
     moderatorId: id.describe("モデレーターロールID"),
     notifierId: id.describe("通知勢のロールID"),
     vcJoinId: id.describe("VC募集のロールID"),
-    yearId: id.describe("期生ロールID(第3期生)"),
   }),
   channel: z.object({
     memberCountId: id.describe("学生数表示チャンネルID"),
